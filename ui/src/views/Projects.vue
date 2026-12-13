@@ -2,7 +2,7 @@
 import { staticPageCoreApiClient } from '@/api';
 import ProjectCard from '@/components/ProjectCard.vue';
 import ProjectCreationModal from '@/components/ProjectCreationModal.vue';
-import { IconAddCircle, VLoading, VPageHeader } from '@halo-dev/components';
+import { IconAddCircle, VLoading, VPageHeader, VPageShell } from '@halo-dev/components';
 import { useQuery } from '@tanstack/vue-query';
 import { ref } from 'vue';
 import CarbonWebServicesContainer from '~icons/carbon/web-services-container';
@@ -26,13 +26,15 @@ const creationModalVisible = ref(false);
 <template>
   <ProjectCreationModal v-if="creationModalVisible" @close="creationModalVisible = false" />
 
-  <VPageHeader title="静态网页服务">
-    <template #icon>
-      <CarbonWebServicesContainer class=":uno: mr-2 self-center" />
+  <VPageShell>
+    <template #header>
+      <VPageHeader title="静态网页服务">
+        <template #icon>
+          <CarbonWebServicesContainer class=":uno: mr-2 self-center" />
+        </template>
+      </VPageHeader>
     </template>
-  </VPageHeader>
 
-  <div class=":uno: m-2 md:m-4">
     <VLoading v-if="isLoading" />
     <Transition v-else appear name="fade">
       <div
@@ -59,5 +61,5 @@ const creationModalVisible = ref(false);
         </div>
       </div>
     </Transition>
-  </div>
+  </VPageShell>
 </template>

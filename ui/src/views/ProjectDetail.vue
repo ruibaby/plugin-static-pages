@@ -9,6 +9,7 @@ import {
   VCard,
   VLoading,
   VPageHeader,
+  VPageShell,
   VSpace,
   VTabbar,
 } from '@halo-dev/components';
@@ -65,32 +66,34 @@ const editModalVisible = ref(false);
     :project="project"
     @close="editModalVisible = false"
   />
-  <VPageHeader :title="project?.spec.title || '加载中...'">
-    <template #icon>
-      <VAvatar
-        :src="project?.spec.icon"
-        class=":uno: mr-2 self-center"
-        :alt="project?.spec.title"
-        size="xs"
-      />
+  <VPageShell>
+    <template #header>
+      <VPageHeader :title="project?.spec.title || '加载中...'">
+        <template #icon>
+          <VAvatar
+            :src="project?.spec.icon"
+            class=":uno: mr-2 self-center"
+            :alt="project?.spec.title"
+            size="xs"
+          />
+        </template>
+        <template #actions>
+          <VSpace>
+            <VButton size="sm" @click="handleOpen"> 访问</VButton>
+            <VButton @click="editModalVisible = true">
+              <template #icon>
+                <IconSettings class=":uno: size-full" />
+              </template>
+              设置
+            </VButton>
+          </VSpace>
+        </template>
+      </VPageHeader>
     </template>
-    <template #actions>
-      <VSpace>
-        <VButton size="sm" @click="handleOpen"> 访问</VButton>
-        <VButton @click="editModalVisible = true">
-          <template #icon>
-            <IconSettings class=":uno: size-full" />
-          </template>
-          设置
-        </VButton>
-      </VSpace>
-    </template>
-  </VPageHeader>
 
-  <VLoading v-if="isLoading" />
+    <VLoading v-if="isLoading" />
 
-  <div v-else class=":uno: m-0 md:m-4">
-    <VCard :body-class="['static-pages-card-body-overflow-visible']">
+    <VCard v-else :body-class="['static-pages-card-body-overflow-visible']">
       <template #header>
         <VTabbar
           v-model:active-id="activeTab"
@@ -105,5 +108,5 @@ const editModalVisible = ref(false);
         </template>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>

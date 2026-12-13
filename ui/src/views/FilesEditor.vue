@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { staticPageCoreApiClient } from '@/api';
 import type { Project } from '@/api/generated';
-import { VAvatar, VButton, VCard, VPageHeader, VSpace } from '@halo-dev/components';
+import { VAvatar, VButton, VCard, VPageHeader, VPageShell, VSpace } from '@halo-dev/components';
 import { useQuery } from '@tanstack/vue-query';
 import { useLocalStorage } from '@vueuse/core';
 import { useRouteQuery } from '@vueuse/router';
@@ -27,24 +27,26 @@ const selectedFilePath = useRouteQuery<string | undefined>('path');
 </script>
 
 <template>
-  <VPageHeader :title="project?.spec.title || '加载中...'">
-    <template #icon>
-      <VAvatar
-        :src="project?.spec.icon"
-        class=":uno: mr-2 self-center"
-        :alt="project?.spec.title"
-        size="xs"
-      />
+  <VPageShell fill>
+    <template #header>
+      <VPageHeader :title="project?.spec.title || '加载中...'">
+        <template #icon>
+          <VAvatar
+            :src="project?.spec.icon"
+            class=":uno: mr-2 self-center"
+            :alt="project?.spec.title"
+            size="xs"
+          />
+        </template>
+        <template #actions>
+          <VSpace>
+            <VButton size="sm" @click="$router.back()"> 返回</VButton>
+          </VSpace>
+        </template>
+      </VPageHeader>
     </template>
-    <template #actions>
-      <VSpace>
-        <VButton size="sm" @click="$router.back()"> 返回</VButton>
-      </VSpace>
-    </template>
-  </VPageHeader>
 
-  <div class=":uno: m-0 rounded-base bg-surface md:m-4">
-    <VCard style="height: calc(100vh - 5.5rem)" :body-class="['static-pages-card-body']">
+    <VCard class=":uno: h-full" :body-class="['static-pages-card-body']">
       <div class=":uno: grid grid-cols-12 h-full">
         <div
           v-show="showSidebar"
@@ -61,5 +63,5 @@ const selectedFilePath = useRouteQuery<string | undefined>('path');
         </div>
       </div>
     </VCard>
-  </div>
+  </VPageShell>
 </template>
