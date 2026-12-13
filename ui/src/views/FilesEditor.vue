@@ -43,10 +43,10 @@ const selectedFilePath = useRouteQuery<string | undefined>('path');
     </template>
   </VPageHeader>
 
-  <div class=":uno: m-0 rounded bg-white md:m-4">
+  <div class=":uno: m-0 rounded-base bg-surface md:m-4">
     <VCard style="height: calc(100vh - 5.5rem)" :body-class="['static-pages-card-body']">
       <div
-        class=":uno: grid grid-cols-12 h-full divide-y sm:divide-x sm:divide-y-0"
+        class=":uno: grid grid-cols-12 h-full divide-y divide-border sm:divide-x sm:divide-y-0"
         :class="{ ':uno: !divide-none': !showSidebar }"
       >
         <div

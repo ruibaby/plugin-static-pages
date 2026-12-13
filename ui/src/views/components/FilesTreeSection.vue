@@ -12,9 +12,7 @@ import {
 } from '@halo-dev/components';
 import type { Stat } from '@he-tree/tree-utils';
 import { BaseTree } from '@he-tree/vue';
-import '@he-tree/vue/style/default.css';
 import ContextMenu from '@imengyu/vue3-context-menu';
-import '@imengyu/vue3-context-menu/lib/vue3-context-menu.css';
 import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import { computed, h, ref, shallowRef } from 'vue';
 import RiArrowDownSLine from '~icons/ri/arrow-down-s-line';
@@ -110,6 +108,10 @@ function handleClickDocTree(node: ProjectFile, stat: Stat<ProjectFile>) {
   selectedFilePath.value = normalizePath('/', getFileFullPath(stat));
 }
 
+function isSelected(stat: Stat<ProjectFile>) {
+  return selectedFilePath.value === normalizePath('/', getFileFullPath(stat));
+}
+
 function onContextMenu(e: MouseEvent, node: ProjectFile, stat: Stat<ProjectFile>) {
   e.preventDefault();
 
@@ -198,29 +200,29 @@ function handleOpenFileCreationModal(isDir: boolean, baseDir: string) {
     @close="fileCreationModalVisible = false"
   />
 
-  <div class=":uno: flex items-center justify-end gap-2 rounded bg-gray-100 p-1">
+  <div class=":uno: flex items-center justify-end gap-2 rounded-base bg-surface-muted p-1">
     <div
       v-tooltip="'添加文件夹'"
-      class=":uno: cursor-pointer rounded-full p-1.5 transition-all hover:bg-gray-200"
+      class=":uno: cursor-pointer rounded-full p-1.5 transition-all hover:bg-surface-hover-strong"
       @click="handleOpenFileCreationModal(true, '/')"
     >
-      <RiFolderAddLine class=":uno: text-sm text-gray-600" />
+      <RiFolderAddLine class=":uno: text-sm text-foreground-secondary" />
     </div>
     <div
       v-tooltip="'添加文件'"
-      class=":uno: cursor-pointer rounded-full p-1.5 transition-all hover:bg-gray-200"
+      class=":uno: cursor-pointer rounded-full p-1.5 transition-all hover:bg-surface-hover-strong"
       @click="handleOpenFileCreationModal(false, '/')"
     >
-      <RiFileAddLine class=":uno: text-sm text-gray-600" />
+      <RiFileAddLine class=":uno: text-sm text-foreground-secondary" />
     </div>
     <div
       v-tooltip="'刷新'"
-      class=":uno: cursor-pointer rounded-full p-1.5 transition-all hover:bg-gray-200"
+      class=":uno: cursor-pointer rounded-full p-1.5 transition-all hover:bg-surface-hover-strong"
       @click="refetch()"
     >
       <IconRefreshLine
         :class="{ ':uno: animate-spin': isFetching || dragging }"
-        class=":uno: text-sm text-gray-600"
+        class=":uno: text-sm text-foreground-secondary"
       />
     </div>
   </div>
@@ -228,7 +230,7 @@ function handleOpenFileCreationModal(isDir: boolean, baseDir: string) {
   <VLoading v-if="isLoading" />
 
   <div v-else-if="!rootFiles?.length" class=":uno: my-4 flex justify-center">
-    <span class=":uno: text-sm text-gray-600">暂无文件</span>
+    <span class=":uno: text-sm text-foreground-muted">暂无文件</span>
   </div>
 
   <Transition v-else appear name="fade">
@@ -249,16 +251,17 @@ function handleOpenFileCreationModal(isDir: boolean, baseDir: string) {
     >
       <template #default="{ node, stat }">
         <div
-          class=":uno: group w-full flex cursor-pointer items-center justify-between gap-2 rounded p-1 hover:bg-gray-100"
+          class=":uno: group w-full flex cursor-pointer items-center justify-between gap-2 rounded-base p-1"
           :class="{
-            ':uno: bg-gray-100': selectedFilePath === normalizePath('/', getFileFullPath(stat)),
+            ':uno: bg-surface-selected': isSelected(stat),
+            ':uno: hover:bg-surface-hover': !isSelected(stat),
           }"
           @click="handleClickDocTree(node, stat)"
           @contextmenu="onContextMenu($event, node, stat)"
         >
           <div class=":uno: inline-flex items-center gap-2">
             <FileIcon :type="node.type" class=":uno: size-4" />
-            <span class=":uno: line-clamp-1 flex-1 select-none text-sm">
+            <span class=":uno: line-clamp-1 flex-1 select-none text-sm text-foreground">
               {{ node.name }}
             </span>
           </div>
@@ -272,3 +275,53 @@ function handleOpenFileCreationModal(isDir: boolean, baseDir: string) {
     </BaseTree>
   </Transition>
 </template>
+
+<style>
+@import '@he-tree/vue/style/default.css' layer(halo-plugins.static-pages.vendor);
+@import '@imengyu/vue3-context-menu/lib/vue3-context-menu.css'
+  layer(halo-plugins.static-pages.vendor);
+
+@layer halo-plugins.static-pages.vendor {
+  .tree-line {
+    background-color: var(--ui-color-border);
+  }
+
+  .tree-node:focus-visible {
+    outline-color: var(--ui-color-ring);
+  }
+
+  .he-tree-drag-placeholder {
+    background: var(--ui-color-primary-soft);
+    border-color: var(--ui-color-primary);
+  }
+
+  .mx-context-menu,
+  .mx-context-menu.mac {
+    --mx-menu-backgroud: var(--ui-color-surface-elevated);
+    --mx-menu-hover-backgroud: var(--ui-color-surface-hover);
+    --mx-menu-active-backgroud: var(--ui-color-surface-pressed);
+    --mx-menu-open-backgroud: var(--ui-color-surface-selected);
+    --mx-menu-open-hover-backgroud: var(--ui-color-surface-selected);
+    --mx-menu-divider: var(--ui-color-border);
+    --mx-menu-text: var(--ui-color-foreground);
+    --mx-menu-hover-text: var(--ui-color-foreground);
+    --mx-menu-active-text: var(--ui-color-foreground);
+    --mx-menu-open-text: var(--ui-color-foreground);
+    --mx-menu-open-hover-text: var(--ui-color-foreground);
+    --mx-menu-disabled-text: var(--ui-color-foreground-subtle);
+    --mx-menu-shadow-color: var(--ui-color-overlay);
+    --mx-menu-border-color: var(--ui-color-border);
+    --mx-menu-backgroud-radius: var(--ui-radius);
+    --mx-menu-shortcut-backgroud: var(--ui-color-surface-muted);
+    --mx-menu-shortcut-backgroud-hover: var(--ui-color-surface-muted);
+    --mx-menu-shortcut-backgroud-active: var(--ui-color-surface-muted);
+    --mx-menu-shortcut-backgroud-open: var(--ui-color-surface-muted);
+    --mx-menu-shortcut-backgroud-disabled: var(--ui-color-surface-subtle);
+    --mx-menu-shortcut-text: var(--ui-color-foreground-secondary);
+    --mx-menu-shortcut-text-hover: var(--ui-color-foreground-secondary);
+    --mx-menu-shortcut-text-active: var(--ui-color-foreground-secondary);
+    --mx-menu-shortcut-text-open: var(--ui-color-foreground-secondary);
+    --mx-menu-shortcut-text-disabled: var(--ui-color-foreground-subtle);
+  }
+}
+</style>

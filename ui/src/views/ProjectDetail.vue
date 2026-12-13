@@ -99,7 +99,7 @@ const editModalVisible = ref(false);
           type="outline"
         ></VTabbar>
       </template>
-      <div class=":uno: rounded-b-base bg-white">
+      <div class=":uno: rounded-b-base bg-surface">
         <template v-for="tab in tabs" :key="tab.id">
           <component :is="tab.component" v-if="activeTab === tab.id" :project="project" />
         </template>
