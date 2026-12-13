@@ -30,7 +30,7 @@ const autoUnzip = ref(false);
     :centered="false"
     @close="emit('close')"
   >
-    <VTabs v-model:active-id="activeTab" type="outline">
+    <VTabs v-model:active-id="activeTab" variant="outline">
       <VTabItem id="file" label="选择文件上传">
         <FormKit
           v-model="autoUnzip"

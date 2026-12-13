@@ -2,7 +2,7 @@
 import { staticPageConsoleApiClient } from '@/api';
 import type { Project } from '@/api/generated';
 import { normalizePath } from '@/utils/path';
-import { Toast, VButton, VLoading, VSpace } from '@halo-dev/components';
+import { Toast, VButton, VEmpty, VLoading, VSpace } from '@halo-dev/components';
 import { useEventListener, useLocalStorage } from '@vueuse/core';
 import { computed, defineAsyncComponent, onMounted, ref, watch } from 'vue';
 import RiMenuFoldLine from '~icons/ri/menu-fold-line';
@@ -129,19 +129,20 @@ const enableVisualEditor = useLocalStorage('plugin-static-pages:enable-visual-ed
 </script>
 
 <template>
-  <div class=":uno: h-12 flex items-center justify-between border-b border-border px-2">
+  <div class=":uno: px-2 border-b border-border flex h-12 items-center justify-between">
     <VSpace>
-      <div
-        class=":uno: inline-flex cursor-pointer items-center justify-center rounded-base p-1.5 transition-all"
-        :class="{
-          ':uno: bg-surface-selected': !showSidebar,
-          ':uno: hover:bg-surface-hover': showSidebar,
-        }"
+      <VButton
+        :variant="showSidebar ? 'ghost' : 'soft'"
+        size="sm"
+        shape="circle"
+        :label="showSidebar ? '收起文件列表' : '展开文件列表'"
         @click="showSidebar = !showSidebar"
       >
-        <RiMenuFoldLine v-if="showSidebar" />
-        <RiMenuUnfoldLine v-else />
-      </div>
+        <template #icon>
+          <RiMenuFoldLine v-if="showSidebar" class=":uno: size-full" />
+          <RiMenuUnfoldLine v-else class=":uno: size-full" />
+        </template>
+      </VButton>
       <span v-if="path" class=":uno: text-sm text-foreground font-semibold">
         {{ path }}
       </span>
@@ -150,11 +151,11 @@ const enableVisualEditor = useLocalStorage('plugin-static-pages:enable-visual-ed
       <VButton v-if="path.endsWith('.html')" @click="enableVisualEditor = !enableVisualEditor">
         {{ enableVisualEditor ? '代码编辑' : '可视化编辑（实验性）' }}
       </VButton>
-      <VButton :loading="processing" type="secondary" @click="handleSaveContent"> 保存 </VButton>
+      <VButton :loading="processing" color="primary" @click="handleSaveContent"> 保存 </VButton>
     </VSpace>
   </div>
-  <div v-if="!path" class=":uno: size-full flex items-center justify-center">
-    <span class=":uno: text-sm text-foreground"> 当前未选择文件 </span>
+  <div v-if="!path" class=":uno: flex size-full items-center justify-center">
+    <VEmpty :show-image="false" size="sm" title="当前未选择文件" />
   </div>
   <div v-else-if="isImageFile" class=":uno: p-2">
     <img :src="fullPath" />
@@ -167,7 +168,7 @@ const enableVisualEditor = useLocalStorage('plugin-static-pages:enable-visual-ed
     <HTMLVisualEditor v-if="enableVisualEditor && path.endsWith('.html')" v-model="content" />
     <CodeEditor v-else v-model="content" :path="path" />
   </div>
-  <div v-else class=":uno: size-full flex items-center justify-center">
-    <span class=":uno: text-sm text-foreground"> 当前文件不支持编辑和预览 </span>
+  <div v-else class=":uno: flex size-full items-center justify-center">
+    <VEmpty :show-image="false" size="sm" title="当前文件不支持编辑和预览" />
   </div>
 </template>

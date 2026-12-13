@@ -113,15 +113,15 @@ function handleDelete() {
         <VSpace>
           <!-- @vue-ignore -->
           <VButton
-            type="secondary"
+            color="primary"
             :loading="isLoading"
             @click="$formkit.submit('static-page-project-form')"
           >
             保存
           </VButton>
-          <VButton type="default" @click="modal.close()">取消</VButton>
+          <VButton @click="modal.close()">取消</VButton>
         </VSpace>
-        <VButton type="danger" @click="handleDelete">删除</VButton>
+        <VButton color="danger" @click="handleDelete">删除</VButton>
       </div>
     </template>
   </VModal>

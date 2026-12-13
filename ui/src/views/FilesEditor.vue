@@ -45,13 +45,10 @@ const selectedFilePath = useRouteQuery<string | undefined>('path');
 
   <div class=":uno: m-0 rounded-base bg-surface md:m-4">
     <VCard style="height: calc(100vh - 5.5rem)" :body-class="['static-pages-card-body']">
-      <div
-        class=":uno: grid grid-cols-12 h-full divide-y divide-border sm:divide-x sm:divide-y-0"
-        :class="{ ':uno: !divide-none': !showSidebar }"
-      >
+      <div class=":uno: grid grid-cols-12 h-full">
         <div
           v-show="showSidebar"
-          class=":uno: relative col-span-12 h-full overflow-auto p-2 lg:col-span-5 sm:col-span-6 xl:col-span-3"
+          class=":uno: p-2 border-b border-border col-span-12 h-full relative overflow-auto sm:border-r sm:border-b-0 lg:col-span-5 sm:col-span-6 xl:col-span-3"
         >
           <FilesTreeSection v-if="project" v-model="selectedFilePath" :project="project" />
         </div>

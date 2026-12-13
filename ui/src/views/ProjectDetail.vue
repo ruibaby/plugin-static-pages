@@ -96,7 +96,7 @@ const editModalVisible = ref(false);
           v-model:active-id="activeTab"
           :items="tabs.map((item) => ({ id: item.id, label: item.label }))"
           class=":uno: w-full !rounded-none"
-          type="outline"
+          variant="outline"
         ></VTabbar>
       </template>
       <div class=":uno: rounded-b-base bg-surface">

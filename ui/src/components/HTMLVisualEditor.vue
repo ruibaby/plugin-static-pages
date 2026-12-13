@@ -4,7 +4,7 @@ import grapesjs, { type Editor } from 'grapesjs';
 
 // grapesjs plugins
 import grapesjsBlocksBasic from 'grapesjs-blocks-basic';
-import grapesjsPresetWebpage from 'grapesjs-preset-webpage';
+import grapesjsPresetWebpage, { type PluginOptions } from 'grapesjs-preset-webpage';
 // @ts-ignore
 import grapesjsPluginForms from 'grapesjs-plugin-forms';
 // @ts-ignore
@@ -19,6 +19,13 @@ const props = withDefaults(defineProps<{ modelValue: string }>(), {
 const emit = defineEmits<{
   (event: 'update:modelValue', value: string): void;
 }>();
+
+const presetWebpagePlugin =
+  (grapesjsPresetWebpage as unknown as { default?: typeof grapesjsPresetWebpage }).default ??
+  grapesjsPresetWebpage;
+
+const haloPresetWebpage = (editor: Editor, options: PluginOptions) =>
+  presetWebpagePlugin(editor, { ...options, useCustomTheme: false });
 
 const editor = shallowRef<Editor | undefined>();
 
@@ -52,7 +59,7 @@ onMounted(() => {
     storageManager: false,
     // Avoid any default panel
     // panels: { defaults: [] },
-    plugins: [grapesjsBlocksBasic, grapesjsPresetWebpage, grapesjsTabs, grapesjsPluginForms],
+    plugins: [grapesjsBlocksBasic, haloPresetWebpage, grapesjsTabs, grapesjsPluginForms],
     pluginsOpts: {
       'grapesjs-tabs': {
         tabsBlock: { category: 'Extra' },
