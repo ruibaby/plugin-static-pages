@@ -8,7 +8,7 @@ import Shiki from '@shikijs/markdown-it';
 
 export default viteConfig({
   format: 'esm',
-  targetHaloVersion: '2.28.0-beta.3',
+  targetHaloVersion: '2.28.0-beta.4',
   vue: {
     include: [/\.vue$/, /\.md$/],
   },
