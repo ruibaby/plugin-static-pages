@@ -11,7 +11,7 @@ repositories {
 }
 
 dependencies {
-    implementation platform('run.halo.tools.platform:plugin:2.28.0-beta.4')
+    implementation platform('run.halo.tools.platform:plugin:2.28.0')
     compileOnly 'run.halo.app:api'
 
     testImplementation 'run.halo.app:api'
@@ -47,7 +47,7 @@ tasks.named('classes') {
 
 halo {
     imageName = 'halohub/halo'
-    version = '2.28.0-beta.4'
+    version = '2.28.0'
     debug = true
 }
 
