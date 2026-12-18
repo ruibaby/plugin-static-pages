@@ -53,11 +53,11 @@ const errorMessage = computed(() => {
         <VStatusDot
           v-if="!!project.metadata.deletionTimestamp"
           animate
-          state="warning"
+          color="warning"
           label="正在删除"
         />
 
-        <VStatusDot v-if="errorMessage" animate state="warning" :label="errorMessage" />
+        <VStatusDot v-if="errorMessage" animate color="warning" :label="errorMessage" />
       </div>
       <ul class=":uno: text-sm text-foreground-secondary flex flex-1 flex-col gap-2">
         <li>{{ project.spec.description }}</li>
