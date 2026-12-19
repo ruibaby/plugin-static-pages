@@ -145,7 +145,7 @@ function onUploadModalClose() {
         <li>
           <div>
             <span
-              class=":uno: cursor-pointer text-gray-400 hover:text-gray-500"
+              class=":uno: cursor-pointer text-foreground-subtle hover:text-foreground-muted"
               @click="selectedDir = '/'"
             >
               <TablerHome class=":uno: h-5 w-5 flex-shrink-0" />
@@ -155,7 +155,7 @@ function onUploadModalClose() {
         <li v-for="(item, index) in breadcrumbItems" :key="index">
           <div class=":uno: flex items-center">
             <svg
-              class=":uno: h-5 w-5 flex-shrink-0 text-gray-300"
+              class=":uno: h-5 w-5 flex-shrink-0 text-foreground-subtle"
               fill="currentColor"
               viewBox="0 0 20 20"
               aria-hidden="true"
@@ -163,7 +163,7 @@ function onUploadModalClose() {
               <path d="M5.555 17.776l8-16 .894.448-8 16-.894-.448z" />
             </svg>
             <span
-              class=":uno: ml-2 cursor-pointer text-sm text-gray-500 font-medium hover:text-gray-700"
+              class=":uno: ml-2 cursor-pointer text-sm text-foreground-muted font-medium hover:text-foreground"
               @click="selectedDir = item.path"
             >
               {{ item.name }}
@@ -193,51 +193,55 @@ function onUploadModalClose() {
   <div class=":uno: rounded-b-base mt-3 flow-root overflow-hidden">
     <div class=":uno: overflow-x-auto">
       <div class=":uno: inline-block min-w-full align-middle">
-        <table class=":uno: min-w-full divide-y divide-gray-300">
+        <table class=":uno: min-w-full divide-y divide-border">
           <thead>
             <tr>
               <th
                 scope="col"
-                class=":uno: px-4 py-3.5 text-left text-sm text-gray-900 font-semibold"
+                class=":uno: px-4 py-3.5 text-left text-sm text-foreground font-semibold"
               >
                 文件名
               </th>
               <th
                 scope="col"
-                class=":uno: px-4 py-3.5 text-left text-sm text-gray-900 font-semibold"
+                class=":uno: px-4 py-3.5 text-left text-sm text-foreground font-semibold"
               >
                 类型
               </th>
               <th
                 scope="col"
-                class=":uno: px-4 py-3.5 text-left text-sm text-gray-900 font-semibold"
+                class=":uno: px-4 py-3.5 text-left text-sm text-foreground font-semibold"
               >
                 大小
               </th>
               <th
                 scope="col"
-                class=":uno: px-4 py-3.5 text-left text-sm text-gray-900 font-semibold"
+                class=":uno: px-4 py-3.5 text-left text-sm text-foreground font-semibold"
               >
                 修改时间
               </th>
               <th scope="col" class=":uno: relative py-3.5 pl-3 pr-4 sm:pr-3"></th>
             </tr>
           </thead>
-          <tbody class=":uno: bg-white">
+          <tbody class=":uno: bg-surface">
             <tr
               v-if="selectedDir !== '/'"
-              class=":uno: group cursor-pointer select-none even:bg-gray-50 hover:bg-blue-50"
+              class=":uno: group cursor-pointer select-none even:bg-surface-subtle hover:bg-surface-hover-subtle"
               @click="handleBack()"
             >
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-gray-900 font-medium">
+              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground font-medium">
                 <div class=":uno: inline-flex items-center gap-2">
-                  <TablerArrowBackUp class=":uno: text-gray-600 group-hover:text-blue-600" />
-                  <span class=":uno: group-hover:text-blue-600"> .. </span>
+                  <TablerArrowBackUp
+                    class=":uno: text-foreground-secondary group-hover:text-primary-strong"
+                  />
+                  <span class=":uno: group-hover:text-primary-strong"> .. </span>
                 </div>
               </td>
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-gray-500">--</td>
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-gray-500">--</td>
-              <td class=":uno: cursor-pointer whitespace-nowrap px-4 py-4 text-sm text-gray-500">
+              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground-muted">--</td>
+              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground-muted">--</td>
+              <td
+                class=":uno: cursor-pointer whitespace-nowrap px-4 py-4 text-sm text-foreground-muted"
+              >
                 --
               </td>
               <td
@@ -247,29 +251,31 @@ function onUploadModalClose() {
             <tr
               v-for="file in data"
               :key="file.path"
-              class=":uno: group cursor-pointer even:bg-gray-50 hover:bg-blue-50"
+              class=":uno: group cursor-pointer even:bg-surface-subtle hover:bg-surface-hover-subtle"
               @click="handleClickRow(file)"
             >
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-gray-900 font-medium">
+              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground font-medium">
                 <div class=":uno: inline-flex items-center gap-2">
                   <FileIcon :type="file.type!" />
-                  <span class=":uno: group-hover:text-blue-600">
+                  <span class=":uno: group-hover:text-primary-strong">
                     {{ file.name }}
                   </span>
                   <TablerExternalLink
                     v-if="!file.directory"
-                    class=":uno: invisible text-gray-600 group-hover:visible hover:text-gray-900"
+                    class=":uno: invisible text-foreground-secondary group-hover:visible hover:text-foreground"
                     @click.stop="handleOpenFile(file)"
                   />
                 </div>
               </td>
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-gray-500">
+              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground-muted">
                 {{ file.type }}
               </td>
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-gray-500">
+              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground-muted">
                 {{ prettyBytes(file.size || 0) }}
               </td>
-              <td class=":uno: cursor-pointer whitespace-nowrap px-4 py-4 text-sm text-gray-500">
+              <td
+                class=":uno: cursor-pointer whitespace-nowrap px-4 py-4 text-sm text-foreground-muted"
+              >
                 <span v-tooltip="utils.date.format(file.lastModifiedTime)">
                   {{ utils.date.timeAgo(file.lastModifiedTime) }}
                 </span>
@@ -278,7 +284,7 @@ function onUploadModalClose() {
                 class=":uno: relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-3"
               >
                 <span
-                  class=":uno: invisible text-red-500 group-hover:visible hover:text-red-400"
+                  class=":uno: invisible text-danger-strong group-hover:visible hover:underline"
                   @click.stop="handleDeleteFile(file)"
                 >
                   删除

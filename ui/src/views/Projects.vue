@@ -45,15 +45,17 @@ const creationModalVisible = ref(false);
         />
 
         <div
-          class=":uno: group min-h-[10rem] flex flex-col cursor-pointer items-center justify-center border rounded-lg border-dashed bg-white px-4 py-3 shadow transition-all space-y-2 hover:border-indigo-300 hover:border-solid"
+          class=":uno: group min-h-[10rem] flex flex-col cursor-pointer items-center justify-center border rounded-base border-border border-dashed bg-surface px-4 py-3 shadow-xs transition-all space-y-2 hover:border-primary hover:border-solid"
           @click="creationModalVisible = true"
         >
           <div
-            class=":uno: inline-flex rounded-full bg-indigo-100 p-2 transition-all group-hover:p-2.5"
+            class=":uno: inline-flex rounded-full bg-primary-soft p-2 transition-all group-hover:bg-primary/20 group-hover:p-2.5"
           >
-            <IconAddCircle class=":uno: text-xl text-indigo-500 group-hover:text-indigo-700" />
+            <IconAddCircle class=":uno: text-xl text-primary-strong" />
           </div>
-          <span class=":uno: text-sm text-gray-600 group-hover:text-indigo-600"> 新建项目 </span>
+          <span class=":uno: text-sm text-foreground-secondary group-hover:text-primary-strong">
+            新建项目
+          </span>
         </div>
       </div>
     </Transition>

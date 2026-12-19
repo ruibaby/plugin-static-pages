@@ -1,9 +1,11 @@
-.static-pages-card-body {
-  height: 100%;
-  padding: 0 !important;
-}
+@layer halo-plugins.static-pages {
+  .static-pages-card-body {
+    height: 100%;
+    padding: 0 !important;
+  }
 
-.static-pages-card-body-overflow-visible {
-  overflow: visible !important;
-  padding: 0 !important;
+  .static-pages-card-body-overflow-visible {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
 }

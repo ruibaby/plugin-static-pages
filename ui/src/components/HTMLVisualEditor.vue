@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 // grapesjs
 import grapesjs, { type Editor } from 'grapesjs';
-import 'grapesjs/dist/css/grapes.min.css';
 
 // grapesjs plugins
 import grapesjsBlocksBasic from 'grapesjs-blocks-basic';
@@ -81,3 +80,50 @@ onUnmounted(() => {
 <template>
   <div id="gjs" class=":uno: size-full"></div>
 </template>
+
+<style>
+@import 'grapesjs/dist/css/grapes.min.css' layer(halo-plugins.static-pages.vendor);
+
+@layer halo-plugins.static-pages.vendor {
+  #gjs {
+    --gjs-primary-color: var(--ui-color-surface-muted);
+    --gjs-secondary-color: var(--ui-color-foreground);
+    --gjs-tertiary-color: var(--ui-color-primary);
+    --gjs-quaternary-color: var(--ui-color-primary);
+    --gjs-font-color: var(--ui-color-foreground);
+    --gjs-font-color-active: var(--ui-color-foreground);
+    --gjs-main-color: var(--ui-color-surface-muted);
+    --gjs-main-dark-color: var(--ui-color-border);
+    --gjs-main-light-color: var(--ui-color-surface-hover);
+    --gjs-secondary-dark-color: var(--ui-color-border);
+    --gjs-secondary-light-color: var(--ui-color-foreground-secondary);
+    --gjs-soft-light-color: var(--ui-color-surface-subtle);
+    --gjs-light-border: var(--ui-color-border);
+    --gjs-arrow-color: var(--ui-color-foreground-muted);
+    --gjs-color-blue: var(--ui-color-info);
+    --gjs-color-green: var(--ui-color-success);
+    --gjs-color-red: var(--ui-color-danger);
+    --gjs-color-warn: var(--ui-color-warning);
+    --gjs-color-yellow: var(--ui-color-warning);
+    --gjs-color-highlight: var(--ui-color-primary);
+  }
+
+  #gjs .gjs-pn-panel,
+  #gjs .gjs-block,
+  #gjs .gjs-sm-sector,
+  #gjs .gjs-clm-tags {
+    color: var(--ui-color-foreground);
+  }
+
+  #gjs .gjs-field {
+    background-color: var(--ui-color-surface);
+    border-color: var(--ui-color-border);
+    color: var(--ui-color-foreground);
+  }
+
+  #gjs .gjs-btn-prim {
+    background-color: var(--ui-color-primary);
+    color: var(--ui-color-primary-foreground);
+  }
+}
+</style>
