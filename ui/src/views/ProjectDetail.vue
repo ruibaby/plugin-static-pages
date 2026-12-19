@@ -50,7 +50,7 @@ const tabs: Tab[] = [
   },
 ];
 
-const activeTab = useRouteQuery('tab', tabs[0].id);
+const activeTab = useRouteQuery('tab', tabs[0]!.id);
 
 function handleOpen() {
   window.open(`/${project.value?.spec.directory}`, '_blank');
