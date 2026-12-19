@@ -4,7 +4,14 @@ import type { Project, ProjectFile } from '@/api/generated';
 import FileIcon from '@/components/FileIcon.vue';
 import FileUploadModal from '@/components/FileUploadModal.vue';
 import { normalizePath } from '@/utils/path';
-import { Dialog, VButton, VSpace } from '@halo-dev/components';
+import {
+  Dialog,
+  VButton,
+  VEmpty,
+  VSpace,
+  VTable,
+  createTableColumnHelper,
+} from '@halo-dev/components';
 import { utils } from '@halo-dev/ui-shared';
 import { useQuery, useQueryClient } from '@tanstack/vue-query';
 import { useRouteQuery } from '@vueuse/router';
@@ -22,7 +29,7 @@ const { project } = toRefs(props);
 
 const selectedDir = useRouteQuery<string>('dir', '/', { mode: 'push' });
 
-const { data } = useQuery({
+const { data, isLoading } = useQuery({
   queryKey: ['plugin-static-pages:files', project.value.metadata.name, selectedDir],
   queryFn: async () => {
     const { data } = await staticPageConsoleApiClient.project.listFilesInProject({
@@ -38,6 +45,50 @@ const { data } = useQuery({
   },
 });
 
+interface FileRow extends ProjectFile {
+  parent?: boolean;
+}
+
+const parentRow: FileRow = {
+  name: '..',
+  path: '__parent__',
+  directory: true,
+  parent: true,
+};
+
+const fileRows = computed<FileRow[]>(() => {
+  const files = data.value ?? [];
+  return selectedDir.value === '/' ? files : [parentRow, ...files];
+});
+
+const column = createTableColumnHelper<FileRow>();
+
+function getFileTypeLabel(file: FileRow) {
+  if (file.parent) {
+    return '--';
+  }
+
+  if (file.directory) {
+    return '文件夹';
+  }
+
+  return file.type ? file.type.toUpperCase() : '--';
+}
+
+const columns = column.columns([
+  column.accessor('name', { header: '文件名' }),
+  column.accessor('type', {
+    header: '类型',
+    cell: ({ row }) => getFileTypeLabel(row.original),
+  }),
+  column.accessor('size', {
+    header: '大小',
+    cell: ({ row }) => (row.original.parent ? '--' : prettyBytes(row.original.size || 0)),
+  }),
+  column.accessor('lastModifiedTime', { header: '修改时间' }),
+  column.display({ id: 'actions', header: '' }),
+]);
+
 function handleClickRow(file: ProjectFile) {
   if (file.directory) {
     if (selectedDir.value === '/') {
@@ -47,6 +98,19 @@ function handleClickRow(file: ProjectFile) {
     }
     return;
   }
+}
+
+function handleRowClick(file: FileRow) {
+  if (file.parent) {
+    handleBack();
+    return;
+  }
+
+  handleClickRow(file);
+}
+
+function getFileRowKey(file: FileRow) {
+  return file.parent ? '__parent__' : file.path || file.name || '';
 }
 
 function handleBack() {
@@ -139,44 +203,48 @@ function onUploadModalClose() {
     @close="onUploadModalClose"
   />
 
-  <div class=":uno: flex items-center justify-between px-4 py-4">
+  <div class=":uno: px-4 py-4 flex items-center justify-between">
     <nav aria-label="Breadcrumb">
-      <ol role="list" class=":uno: flex items-center space-x-2">
+      <ol role="list" class=":uno: flex gap-2 items-center">
         <li>
-          <div>
-            <span
-              class=":uno: cursor-pointer text-foreground-subtle hover:text-foreground-muted"
-              @click="selectedDir = '/'"
-            >
-              <TablerHome class=":uno: h-5 w-5 flex-shrink-0" />
-            </span>
-          </div>
+          <VButton
+            variant="ghost"
+            size="xs"
+            shape="circle"
+            label="根目录"
+            @click="selectedDir = '/'"
+          >
+            <template #icon>
+              <TablerHome class=":uno: size-full" />
+            </template>
+          </VButton>
         </li>
         <li v-for="(item, index) in breadcrumbItems" :key="index">
           <div class=":uno: flex items-center">
             <svg
-              class=":uno: h-5 w-5 flex-shrink-0 text-foreground-subtle"
+              class=":uno: text-foreground-subtle flex-shrink-0 h-5 w-5"
               fill="currentColor"
               viewBox="0 0 20 20"
               aria-hidden="true"
             >
               <path d="M5.555 17.776l8-16 .894.448-8 16-.894-.448z" />
             </svg>
-            <span
-              class=":uno: ml-2 cursor-pointer text-sm text-foreground-muted font-medium hover:text-foreground"
+            <VButton
+              variant="ghost"
+              size="xs"
+              class=":uno: font-medium ml-2"
               @click="selectedDir = item.path"
             >
               {{ item.name }}
-            </span>
+            </VButton>
           </div>
         </li>
       </ol>
     </nav>
 
     <VSpace>
-      <VButton type="secondary" @click="uploadModalVisible = true"> 上传 </VButton>
+      <VButton color="primary" @click="uploadModalVisible = true"> 上传 </VButton>
       <VButton
-        type="default"
         @click="
           $router.push({
             name: 'StaticPageFilesEditor',
@@ -186,114 +254,62 @@ function onUploadModalClose() {
       >
         编辑
       </VButton>
-      <VButton type="danger" @click="handleCleanup">清空</VButton>
+      <VButton color="danger" @click="handleCleanup">清空</VButton>
     </VSpace>
   </div>
 
-  <div class=":uno: rounded-b-base mt-3 flow-root overflow-hidden">
-    <div class=":uno: overflow-x-auto">
-      <div class=":uno: inline-block min-w-full align-middle">
-        <table class=":uno: min-w-full divide-y divide-border">
-          <thead>
-            <tr>
-              <th
-                scope="col"
-                class=":uno: px-4 py-3.5 text-left text-sm text-foreground font-semibold"
-              >
-                文件名
-              </th>
-              <th
-                scope="col"
-                class=":uno: px-4 py-3.5 text-left text-sm text-foreground font-semibold"
-              >
-                类型
-              </th>
-              <th
-                scope="col"
-                class=":uno: px-4 py-3.5 text-left text-sm text-foreground font-semibold"
-              >
-                大小
-              </th>
-              <th
-                scope="col"
-                class=":uno: px-4 py-3.5 text-left text-sm text-foreground font-semibold"
-              >
-                修改时间
-              </th>
-              <th scope="col" class=":uno: relative py-3.5 pl-3 pr-4 sm:pr-3"></th>
-            </tr>
-          </thead>
-          <tbody class=":uno: bg-surface">
-            <tr
-              v-if="selectedDir !== '/'"
-              class=":uno: group cursor-pointer select-none even:bg-surface-subtle hover:bg-surface-hover-subtle"
-              @click="handleBack()"
-            >
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground font-medium">
-                <div class=":uno: inline-flex items-center gap-2">
-                  <TablerArrowBackUp
-                    class=":uno: text-foreground-secondary group-hover:text-primary-strong"
-                  />
-                  <span class=":uno: group-hover:text-primary-strong"> .. </span>
-                </div>
-              </td>
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground-muted">--</td>
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground-muted">--</td>
-              <td
-                class=":uno: cursor-pointer whitespace-nowrap px-4 py-4 text-sm text-foreground-muted"
-              >
-                --
-              </td>
-              <td
-                class=":uno: relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-3"
-              ></td>
-            </tr>
-            <tr
-              v-for="file in data"
-              :key="file.path"
-              class=":uno: group cursor-pointer even:bg-surface-subtle hover:bg-surface-hover-subtle"
-              @click="handleClickRow(file)"
-            >
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground font-medium">
-                <div class=":uno: inline-flex items-center gap-2">
-                  <FileIcon :type="file.type!" />
-                  <span class=":uno: group-hover:text-primary-strong">
-                    {{ file.name }}
-                  </span>
-                  <TablerExternalLink
-                    v-if="!file.directory"
-                    class=":uno: invisible text-foreground-secondary group-hover:visible hover:text-foreground"
-                    @click.stop="handleOpenFile(file)"
-                  />
-                </div>
-              </td>
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground-muted">
-                {{ file.type }}
-              </td>
-              <td class=":uno: whitespace-nowrap px-4 py-4 text-sm text-foreground-muted">
-                {{ prettyBytes(file.size || 0) }}
-              </td>
-              <td
-                class=":uno: cursor-pointer whitespace-nowrap px-4 py-4 text-sm text-foreground-muted"
-              >
-                <span v-tooltip="utils.date.format(file.lastModifiedTime)">
-                  {{ utils.date.timeAgo(file.lastModifiedTime) }}
-                </span>
-              </td>
-              <td
-                class=":uno: relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-3"
-              >
-                <span
-                  class=":uno: invisible text-danger-strong group-hover:visible hover:underline"
-                  @click.stop="handleDeleteFile(file)"
-                >
-                  删除
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <div class=":uno: mt-3 rounded-b-base overflow-hidden">
+    <VTable
+      :columns="columns"
+      :data="fileRows"
+      :row-key="getFileRowKey"
+      :loading="isLoading"
+      @row-click="handleRowClick"
+    >
+      <template #cell-name="{ original }">
+        <div v-if="original.parent" class=":uno: text-foreground inline-flex gap-2 items-center">
+          <TablerArrowBackUp class=":uno: text-foreground-secondary" />
+          <span>..</span>
+        </div>
+        <div v-else class=":uno: inline-flex gap-2 items-center">
+          <FileIcon :type="original.type!" />
+          <span class=":uno: text-foreground font-medium">{{ original.name }}</span>
+          <VButton
+            v-if="!original.directory"
+            variant="ghost"
+            size="xs"
+            shape="circle"
+            label="在新窗口打开"
+            class=":uno: opacity-0 focus-visible:opacity-100 group-hover:opacity-100"
+            @click.stop="handleOpenFile(original)"
+          >
+            <template #icon>
+              <TablerExternalLink class=":uno: size-full" />
+            </template>
+          </VButton>
+        </div>
+      </template>
+      <template #cell-lastModifiedTime="{ original }">
+        <span v-if="original.parent">--</span>
+        <span v-else v-tooltip="utils.date.format(original.lastModifiedTime)">
+          {{ utils.date.timeAgo(original.lastModifiedTime) }}
+        </span>
+      </template>
+      <template #cell-actions="{ original }">
+        <VButton
+          v-if="!original.parent"
+          variant="ghost"
+          size="xs"
+          color="danger"
+          label="删除"
+          @click.stop="handleDeleteFile(original)"
+        >
+          删除
+        </VButton>
+      </template>
+      <template #empty>
+        <VEmpty :show-image="false" size="sm" title="当前目录暂无文件" />
+      </template>
+    </VTable>
   </div>
 </template>

@@ -63,13 +63,13 @@ function onSubmit(data: ProjectFormState) {
       <VSpace>
         <!-- @vue-ignore -->
         <VButton
-          type="secondary"
+          color="primary"
           :loading="isLoading"
           @click="$formkit.submit('static-page-project-form')"
         >
           创建
         </VButton>
-        <VButton type="default" @click="emit('close')">取消</VButton>
+        <VButton @click="emit('close')">取消</VButton>
       </VSpace>
     </template>
   </VModal>

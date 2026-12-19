@@ -51,14 +51,10 @@ async function onSubmit({ path }: { path: string }) {
     <template #footer>
       <VSpace>
         <!-- @vue-ignore -->
-        <VButton
-          :loading="submitting"
-          type="secondary"
-          @click="$formkit.submit('create-file-form')"
-        >
+        <VButton :loading="submitting" color="primary" @click="$formkit.submit('create-file-form')">
           创建
         </VButton>
-        <VButton type="default" @click="modal.close()">取消</VButton>
+        <VButton @click="modal.close()">取消</VButton>
       </VSpace>
     </template>
   </VModal>

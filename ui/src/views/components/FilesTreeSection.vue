@@ -8,6 +8,8 @@ import {
   IconDeleteBin,
   IconExternalLinkLine,
   IconRefreshLine,
+  VButton,
+  VEmpty,
   VLoading,
 } from '@halo-dev/components';
 import type { Stat } from '@he-tree/tree-utils';
@@ -200,37 +202,40 @@ function handleOpenFileCreationModal(isDir: boolean, baseDir: string) {
     @close="fileCreationModalVisible = false"
   />
 
-  <div class=":uno: flex items-center justify-end gap-2 rounded-base bg-surface-muted p-1">
-    <div
-      v-tooltip="'添加文件夹'"
-      class=":uno: cursor-pointer rounded-full p-1.5 transition-all hover:bg-surface-hover-strong"
+  <div class=":uno: p-1 rounded-base bg-surface-muted flex gap-1 items-center justify-end">
+    <VButton
+      variant="ghost"
+      size="sm"
+      shape="circle"
+      label="添加文件夹"
       @click="handleOpenFileCreationModal(true, '/')"
     >
-      <RiFolderAddLine class=":uno: text-sm text-foreground-secondary" />
-    </div>
-    <div
-      v-tooltip="'添加文件'"
-      class=":uno: cursor-pointer rounded-full p-1.5 transition-all hover:bg-surface-hover-strong"
+      <template #icon>
+        <RiFolderAddLine class=":uno: size-full" />
+      </template>
+    </VButton>
+    <VButton
+      variant="ghost"
+      size="sm"
+      shape="circle"
+      label="添加文件"
       @click="handleOpenFileCreationModal(false, '/')"
     >
-      <RiFileAddLine class=":uno: text-sm text-foreground-secondary" />
-    </div>
-    <div
-      v-tooltip="'刷新'"
-      class=":uno: cursor-pointer rounded-full p-1.5 transition-all hover:bg-surface-hover-strong"
-      @click="refetch()"
-    >
-      <IconRefreshLine
-        :class="{ ':uno: animate-spin': isFetching || dragging }"
-        class=":uno: text-sm text-foreground-secondary"
-      />
-    </div>
+      <template #icon>
+        <RiFileAddLine class=":uno: size-full" />
+      </template>
+    </VButton>
+    <VButton variant="ghost" size="sm" shape="circle" label="刷新" @click="refetch()">
+      <template #icon>
+        <IconRefreshLine :class="{ ':uno: animate-spin': isFetching || dragging }" />
+      </template>
+    </VButton>
   </div>
 
   <VLoading v-if="isLoading" />
 
   <div v-else-if="!rootFiles?.length" class=":uno: my-4 flex justify-center">
-    <span class=":uno: text-sm text-foreground-muted">暂无文件</span>
+    <VEmpty :show-image="false" size="sm" title="暂无文件" />
   </div>
 
   <Transition v-else appear name="fade">
@@ -251,7 +256,7 @@ function handleOpenFileCreationModal(isDir: boolean, baseDir: string) {
     >
       <template #default="{ node, stat }">
         <div
-          class=":uno: group w-full flex cursor-pointer items-center justify-between gap-2 rounded-base p-1"
+          class=":uno: group p-1 rounded-base flex gap-2 w-full cursor-pointer items-center justify-between"
           :class="{
             ':uno: bg-surface-selected': isSelected(stat),
             ':uno: hover:bg-surface-hover': !isSelected(stat),
@@ -259,9 +264,9 @@ function handleOpenFileCreationModal(isDir: boolean, baseDir: string) {
           @click="handleClickDocTree(node, stat)"
           @contextmenu="onContextMenu($event, node, stat)"
         >
-          <div class=":uno: inline-flex items-center gap-2">
+          <div class=":uno: inline-flex gap-2 items-center">
             <FileIcon :type="node.type" class=":uno: size-4" />
-            <span class=":uno: line-clamp-1 flex-1 select-none text-sm text-foreground">
+            <span class=":uno: text-sm text-foreground flex-1 select-none line-clamp-1">
               {{ node.name }}
             </span>
           </div>

@@ -8,4 +8,9 @@
     overflow: visible !important;
     padding: 0 !important;
   }
+
+  .static-pages-project-card-body {
+    display: flex;
+    flex-direction: column;
+  }
 }

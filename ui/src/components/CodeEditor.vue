@@ -18,8 +18,60 @@ const modelValue = defineModel({ type: String, default: '' });
 const editorRef = ref<HTMLElement | null>(null);
 const editor = shallowRef<monaco.editor.IStandaloneCodeEditor | null>(null);
 
+const monacoThemes = {
+  light: 'halo-light',
+  dark: 'halo-dark',
+} as const;
+
 function getMonacoTheme() {
-  return document.documentElement.dataset.theme === 'dark' ? 'vs-dark' : 'vs';
+  return document.documentElement.dataset.theme === 'dark' ? monacoThemes.dark : monacoThemes.light;
+}
+
+function resolveColor(variable: string) {
+  const probe = document.createElement('div');
+  probe.style.color = `var(${variable})`;
+  probe.style.display = 'none';
+  document.body.appendChild(probe);
+
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+
+  const context = canvas.getContext('2d');
+
+  if (!context) {
+    return;
+  }
+
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+
+  const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
+
+  return `#${[red!, green!, blue!].map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+}
+
+function defineMonacoTheme() {
+  const theme = getMonacoTheme();
+  const background = resolveColor('--ui-color-surface');
+
+  if (!background) {
+    return;
+  }
+
+  monaco.editor.defineTheme(theme, {
+    base: theme === monacoThemes.dark ? 'vs-dark' : 'vs',
+    inherit: true,
+    rules: [],
+    colors: {
+      'editor.background': background,
+      'minimap.background': background,
+      'editorOverviewRuler.background': background,
+    },
+  });
 }
 
 const monacoColorTokens = {
@@ -85,6 +137,7 @@ const themeObserver = new MutationObserver(() => {
     return;
   }
 
+  defineMonacoTheme();
   monacoTheme.value = theme;
   monaco.editor.setTheme(theme);
 });
@@ -99,6 +152,8 @@ const currentLanguage = computed(() => {
 
 watchEffect(() => {
   if (editorRef.value && !editor.value) {
+    defineMonacoTheme();
+
     editor.value = monaco.editor.create(editorRef.value, {
       value: modelValue.value,
       automaticLayout: true,
