@@ -1,11 +1,14 @@
 package cc.ryanc.staticpages.endpoint;
 
 import cc.ryanc.staticpages.service.ProjectRewriteRules;
+import java.net.URI;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.TreeMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.server.PathContainer;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
@@ -15,6 +18,7 @@ import org.springframework.web.server.WebFilterChain;
 import org.springframework.web.util.pattern.PathPattern;
 import org.springframework.web.util.pattern.PathPatternParser;
 import reactor.core.publisher.Mono;
+import run.halo.app.infra.utils.PathUtils;
 import run.halo.app.security.AdditionalWebFilter;
 
 @Slf4j
@@ -35,10 +39,28 @@ public class RewriteOnNotFoundFilter implements AdditionalWebFilter {
 
     private Mono<Void> tryRewritesSequentially(ServerWebExchange exchange, WebFilterChain chain,
         Throwable e) {
-        if (!hasMatchedRewriteRule(exchange)) {
+        var request = exchange.getRequest();
+        var path = request.getPath().pathWithinApplication();
+        var fullPath = request.getPath().value();
+        var method = request.getMethod();
+        var roots = rewriteRules.getProjectRootPaths();
+
+        // An internal index rewrite alone leaves the browser resolving assets one level up.
+        if ((HttpMethod.GET.equals(method) || HttpMethod.HEAD.equals(method))
+            && !fullPath.endsWith("/") && !fullPath.startsWith("//")
+            && roots.stream().anyMatch(root -> path.value().equals(PathUtils.combinePath(root)))) {
+            var query = request.getURI().getRawQuery();
+            var location = fullPath + "/" + (query == null ? "" : "?" + query);
+            var response = exchange.getResponse();
+            response.setStatusCode(HttpStatus.TEMPORARY_REDIRECT);
+            response.getHeaders().setLocation(URI.create(location));
+            return response.setComplete();
+        }
+
+        if (roots.stream().map(this::ensureLeadingSlash).noneMatch(path.value()::startsWith)) {
             return Mono.error(e);
         }
-        var requestPath = normalizePath(exchange.getRequest().getPath().pathWithinApplication());
+        var requestPath = normalizePath(path);
 
         // Collect all possible rewrites into a list
         var rewrites = getRulesWithDefault(exchange).entrySet().stream()
@@ -59,24 +81,15 @@ public class RewriteOnNotFoundFilter implements AdditionalWebFilter {
         String rewrittenPath = rewrites.next();
         log.debug("No static resource found for path {} and trying rewrite to {}",
             exchange.getRequest().getPath(), rewrittenPath);
-        var mutatedRequest = exchange.getRequest().mutate().path(rewrittenPath).build();
+        var request = exchange.getRequest();
+        var contextPath = request.getPath().contextPath().value();
+        var mutatedRequest = request.mutate().path(contextPath + rewrittenPath).build();
         ServerWebExchange mutatedExchange = exchange.mutate().request(mutatedRequest).build();
 
         // Try the next rewrite rule if this one fails
         return chain.filter(mutatedExchange)
             .onErrorResume(NoResourceFoundException.class,
                 unusedEx -> tryRewrites(mutatedExchange, chain, rewrites, e));
-    }
-
-    private boolean hasMatchedRewriteRule(ServerWebExchange exchange) {
-        var requestPathContainer = exchange.getRequest().getPath().pathWithinApplication();
-        var projectRootPaths = rewriteRules.getProjectRootPaths();
-        for (String projectRootPath : projectRootPaths) {
-            if (requestPathContainer.value().startsWith(ensureLeadingSlash(projectRootPath))) {
-                return true;
-            }
-        }
-        return false;
     }
 
     Map<PathPattern, String> getRulesWithDefault(ServerWebExchange exchange) {
